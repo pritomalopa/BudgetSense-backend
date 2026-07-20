@@ -14,6 +14,21 @@ import { errorHandler, notFound } from './middleware/errorHandler';
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// ---- Serverless cold-start: connect DB & Firebase on first request ----
+let initialized = false;
+app.use(async (_req, _res, next) => {
+  if (!initialized) {
+    try {
+      await connectDB();
+      initFirebase();
+      initialized = true;
+    } catch (err) {
+      return next(err);
+    }
+  }
+  next();
+});
+
 app.use(helmet());
 app.use(
   cors({
@@ -38,10 +53,11 @@ app.use('/api', routes);
 app.use(notFound);
 app.use(errorHandler);
 
-const start = async () => {
-  await connectDB();
-  initFirebase();
+// Local dev — listen on port. Vercel ignores this and uses the default export.
+if (!process.env.VERCEL) {
   app.listen(PORT, () => console.log(`BudgetSense AI backend running on port ${PORT}`));
-};
+}
 
-start();
+// Vercel serverless entry point
+export default app;
+
