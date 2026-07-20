@@ -13,6 +13,6 @@ export const connectDB = async (): Promise<void> => {
     console.log(`MongoDB connected -> db: ${dbName}`);
   } catch (err) {
     console.error('MongoDB connection failed:', err);
-    process.exit(1);
+    throw err;
   }
 };
