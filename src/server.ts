@@ -46,6 +46,7 @@ app.use('/api/ai', aiLimiter);
 app.use('/api/transactions/classify-preview', aiLimiter);
 app.use('/api/transactions/bulk-classify', aiLimiter);
 
+app.get('/', (_req, res) => res.status(200).json({ status: 'ok', service: 'budgetsense-ai-backend', message: 'API is running. Use /api/* endpoints.' }));
 app.get('/api/health', (_req, res) => res.status(200).json({ status: 'ok', service: 'budgetsense-ai-backend' }));
 
 app.use('/api', routes);
